@@ -1,7 +1,10 @@
-import discord, os, json
+import discord, os, json, asyncio, tracemalloc
 import discord.ext.commands as discomm
 from dotenv import load_dotenv
 from gamer_pippins.config import ConfigManager
+
+
+tracemalloc.start()
 
 
 class Pippins(discomm.Bot):
@@ -35,7 +38,32 @@ class Pippins(discomm.Bot):
         
         await onReady.sendOnlineLog()
 
+        memoryTask = asyncio.create_task( self.memorySnapshotTask() )
+
         print("게이머 피핀스 온라인!")
+
+
+    async def memorySnapshotTask( self ):
+        snapshot1 = None
+        SCY = await self.fetch_user( 513676568745213953 )
+
+        while True:
+            snapshot2 = tracemalloc.take_snapshot()
+
+            if snapshot1:
+                top_stats = snapshot2.compare_to( snapshot1, 'lineno' )
+                statMsg = "[ 메모리 증가 Top 10 ]\n"
+
+                for stat in top_stats[:10]:
+                    statMsg += statMsg + str( stat ) + '\n'
+
+                await SCY.send( statMsg )
+
+            else:
+                await SCY.send( "메모리 모니터링 개시" )
+
+            snapshot1 = snapshot2
+            await asyncio.sleep( 3600 )
 
 
     async def loadGuilds(self):
