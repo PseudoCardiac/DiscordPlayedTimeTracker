@@ -9,12 +9,12 @@ class Pippins(discomm.Bot):
         super().__init__(command_prefix="42/", intents = discord.Intents.all())
 
 
-    async def on_ready(self):
-        print("내부 캐시 준비 중...")
-        await self.wait_until_ready()
+    async def setup_hook(self):
+        # print("내부 캐시 준비 중...")
+        # await self.wait_until_ready()
 
         print("길드 로드 중...")
-        self.loadGuilds()
+        await self.loadGuilds()
         
         print("로거 로드 중...")
         import gamer_pippins.bot.event.on_ready as onReady
@@ -38,14 +38,14 @@ class Pippins(discomm.Bot):
         print("게이머 피핀스 온라인!")
 
 
-    def loadGuilds(self):
+    async def loadGuilds(self):
         """
         봇이 이용할 길드와 채널을 로드해 ConfigManager에 넘김
         """
         with open("gamer_pippins/config/server_id.json", 'r', encoding="UTF-8") as f:
             d: dict[str, int] = json.load(f)
-            gamingGuild: "discord.Guild" = self.get_guild(int(d["guildID"]))                          # type: ignore
-            systemChannel: "discord.TextChannel" = gamingGuild.get_channel(int(d["systemChannelID"])) # type: ignore
+            gamingGuild: "discord.Guild" = await self.fetch_guild(int(d["guildID"]))                            # type: ignore
+            systemChannel: "discord.TextChannel" = await gamingGuild.fetch_channel(int(d["systemChannelID"]))   # type: ignore
         ConfigManager.setGuildInfo(gamingGuild, systemChannel)
 
 
