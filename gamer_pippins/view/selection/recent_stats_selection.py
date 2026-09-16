@@ -9,7 +9,8 @@ class RecentStatsSelection(discord.ui.Select):
     async def getLatestStatGames(self):
         games = []
 
-        async for msg in getChannelFromID(self.userID, "stat").history(limit=1):   # type: ignore
+        statChannel = await getChannelFromID(int(self.userID), "stat")
+        async for msg in statChannel.history(limit=1):   # type: ignore
             embedDict = msg.embeds[0].to_dict()
             if embedDict.get("fields") is None:
                 MyLogger.logger.info(f"유저 아이디 `{self.userID}`의 최신 통계에 항목 없음.")

@@ -23,10 +23,10 @@ class PresenceListener(Cog):
         
         timestamp = datetime.datetime.now(tz=ZoneInfo("Asia/Seoul"))
         
-        logChannel = getChannelFromID(before.id, "log")
+        logChannel = await getChannelFromID(before.id, "log")
         if not logChannel: return
 
-        statChannel = getChannelFromID(before.id, "stat")
+        statChannel = await getChannelFromID(before.id, "stat")
 
         gamesBefore = [game for game in before.activities if game.type == discord.ActivityType.playing \
                     and game.name not in [_game["name"] for _game in ConfigManager.blacklist[str(before.id)]]]

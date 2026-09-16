@@ -6,12 +6,13 @@ if TYPE_CHECKING:
     import discord
 
 
-def loadGuilds(bot: "Pippins"):
+async def loadGuilds(bot: "Pippins"):
     """
     봇이 이용할 길드와 채널을 로드해 ConfigManager에 넘김
     """
     with open("gamer_pippins/config/server_id.json", 'r', encoding="UTF-8") as f:
         d: dict[str, int] = json.load(f)
-        gamingGuild: "discord.Guild" = bot.get_guild(int(d["guildID"]))                          # type: ignore
-        systemChannel: "discord.TextChannel" = gamingGuild.get_channel(int(d["systemChannelID"])) # type: ignore
+        gamingGuild: "discord.Guild" = bot.fetch_guild(int(d["guildID"]))                          # type: ignore
+        systemChannel: "discord.TextChannel" = gamingGuild.fetch_channel(int(d["systemChannelID"])) # type: ignore
+        
     ConfigManager.setGuildInfo(gamingGuild, systemChannel)
